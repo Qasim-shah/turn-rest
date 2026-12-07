@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turn Rest</title>
+<meta name="color-scheme" content="dark">
+<style>:root{font-family:system-ui,sans-serif;background:#17202c;color:#f5eddd;--steel:#223042;--border:#425069;--paper:#f7efd9;--muted:#bac4d3;--accent:#f0c47c;--line:#d8c9a5;--shadow:#10151f}
+*{box-sizing:border-box}
+body{margin:0}
+main{width:min(1440px,100%);margin:auto;padding:clamp(16px,4vw,55px)}
+h1,h2,h3,p{margin:0}
+h1{font-family:Georgia,serif;font-size:clamp(3.7rem,8vw,7rem);font-weight:normal;letter-spacing:-.07em;line-height:.92}
+h2{font-size:clamp(1.3rem,2.6vw,2rem);letter-spacing:-.04em}
+h3{font-size:1.12rem}
+p{line-height:1.45}
+.mast,.score-meta,.plan-header,.turn-header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:13px}
+.mast{padding-bottom:21px;border-bottom:1px solid var(--border)}
+.mast p{margin-top:9px;color:var(--muted);font-size:clamp(1rem,2vw,1.2rem)}
+.actions,.switch{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button,input,select{font:inherit;color:inherit}
+button{border:1px solid var(--border);min-height:42px;padding:7px 12px;background:var(--steel);border-radius:4px;font-weight:650;cursor:pointer}
+button:hover{background:#32465d}
+button:disabled{opacity:.48;cursor:default}
+button.primary,button[aria-pressed=true]{background:var(--accent);color:#2e2417;border-color:var(--accent)}
+button.primary:hover,button[aria-pressed=true]:hover{background:#ffe0a5}
+input:not([type=checkbox]),select{min-height:38px;background:#17202c;border:1px solid #657691;border-radius:4px;padding:5px 8px;width:100%}
+:focus-visible{outline:3px solid #a2d5f5;outline-offset:3px}
+.score-meta{padding:18px 0}
+.score-meta p,.plan-header p{color:var(--muted);font-size:.86rem}
+.part-label{min-width:min(245px,100%)}
+.desk{display:grid;grid-template-columns:minmax(215px,250px) minmax(0,1fr);gap:15px;align-items:start}
+.settings,.layout{border:1px solid var(--border);border-radius:6px;background:var(--steel)}
+.settings{padding:15px}
+.settings h2{font-size:1.45rem;margin-bottom:13px}
+label{display:block;font-size:.81rem;font-weight:650}
+.settings label{margin-top:9px;margin-bottom:3px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+details{margin-top:20px;color:var(--muted);font-size:.85rem}
+summary{cursor:pointer}
+details p{padding-top:7px}
+.layout{min-width:0;padding:clamp(12px,2vw,22px)}
+.plan-header{margin-bottom:9px}
+#summary{margin-top:4px}
+#signals p{color:#ecd2a1;font-size:.86rem;margin:4px 0}
+#pages{max-height:420px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:13px;padding:5px 4px 15px}
+.opening{display:flex;gap:2px;align-items:stretch;min-width:0}
+.paper{flex:1;min-width:0;background:var(--paper);color:#322a20;border-radius:2px;padding:8px;min-height:99px;border:1px solid #e2cda0;box-shadow:0 2px 6px var(--shadow);font-variant-numeric:tabular-nums}
+.paper.inactive{opacity:.35}
+.paper.selected{outline:3px solid #d57b39;outline-offset:2px}
+.paper header{display:flex;justify-content:space-between;gap:3px;align-items:baseline;flex-wrap:wrap;font-size:.7rem;font-weight:650;margin-bottom:5px}
+.paper strong{font:700 1.02rem Georgia,serif}
+.score-system{display:flex;align-items:center;justify-content:space-between;gap:3px;min-height:20px;border-bottom:1px solid var(--line);font-size:.75rem}
+.score-system::after{content:"";height:7px;width:32%;background:repeating-linear-gradient(to bottom,#c8bb9d 0px,#c8bb9d 1px,transparent 1px,transparent 2px)}
+.paper.placeholder{background:#2c394a;border-color:#4a586e;box-shadow:none;color:var(--muted);display:grid;place-items:center;text-align:center;font-size:.73rem}
+.turn-header{margin:10px 0 7px}
+.turn-header label{display:flex;gap:5px;align-items:center}
+#turns{max-height:335px;overflow:auto}
+#turns table{border-collapse:collapse;width:100%;min-width:520px;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:left}
+th{position:sticky;top:0;background:var(--steel);font-size:.76rem}
+td:nth-child(4),td:nth-child(5){white-space:nowrap}
+td:last-child{font-weight:650}
+td .jump{color:var(--muted);margin-left:5px}
+tr[data-short=true]{background:#4a332b;color:#ffe5bd}
+tr[data-mark=true]{background:#3e4251}
+tr[data-mark=true][data-short=true]{background:#633d2d}
+.turn-button{display:block;padding:1px 7px;background:transparent;min-height:29px;font-weight:650}
+.rest-bar{display:flex;min-width:54px;width:100%;height:4px;gap:1px;margin-top:3px}
+.rest-bar i{height:4px;background:#d5a65a}
+.rest-bar i.after{background:#9ac3c5}
+footer.actions{border-top:1px solid var(--border);margin-top:14px;padding-top:13px}
+#notice{color:var(--accent);margin-top:10px;min-height:1.25rem}
+[hidden]{display:none!important}
+@media(max-width:760px){.desk{grid-template-columns:1fr}.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:5px 10px}.settings h2,.settings details{grid-column:1/-1}.settings label{margin:0}.settings>.pair{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+<header class="mast">
+  <div><h1>Turn Rest</h1><p>Find time to turn the page.</p></div>
+  <div class="actions"><button id="example">Open example</button><button id="open" class="primary">Open MusicXML</button>
+  <input id="source-file" type="file" accept=".xml,.musicxml,.mxl" hidden></div>
+</header>
+<section class="score-meta" aria-labelledby="score-title">
+  <div><p id="source-name"></p><h2 id="score-title"></h2></div>
+  <label class="part-label">Player's part <select id="part"></select></label>
+</section>
+<div class="desk">
+  <aside class="settings" aria-labelledby="setup">
+    <h2 id="setup">Stand setup</h2>
+    <label for="mode">Visible pages</label>
+    <select id="mode"><option value="single">One page</option><option value="spread">Two facing pages</option></select>
+    <div id="side"><label for="first">First music page</label>
+    <select id="first"><option value="right">Right page</option><option value="left">Left page</option></select></div>
+    <label for="system-mode">System boundaries</label>
+    <select id="system-mode"><option value="written">From MusicXML</option><option value="even">Group by measure count</option></select>
+    <div id="group"><label for="every">Measures per system</label><input id="every" type="number" min="1" max="32" step="1" value="4" placeholder="4"></div>
+    <label for="capacity">Systems per page</label><input id="capacity" type="number" min="1" max="12" step="1">
+    <label for="minimum">Time to turn (seconds)</label><input id="minimum" type="number" min="0.25" max="15" step="0.25">
+    <div class="pair"><label>Default ♩ BPM<input id="bpm" type="number" min="20" max="350" step="1"></label>
+    <label>Rehearsal pace (%)<input id="pace" type="number" min="25" max="200" step="1"></label></div>
+    <label for="form">Perform the score in</label><select id="form"><option value="play">Repeat order</option><option value="written">Written order</option></select>
+    <details><summary>Estimation details</summary><p>Turn time includes the end rest of the old measure and the opening rest of the next. A fully resting measure contributes half its time to either side.</p>
+    <p>Tempo follows the written position. Rehearse all turns with your edition and stand, especially around expression marks.</p></details>
+  </aside>
+  <section class="layout" aria-labelledby="plan-title">
+    <header class="plan-header">
+      <div><h2 id="plan-title">Page plan</h2><p id="summary" aria-live="polite"></p></div>
+      <div class="switch"><button id="proposed" aria-pressed="true">Proposed</button><button id="existing" aria-pressed="false">Written</button></div>
+    </header>
+    <div id="signals"></div>
+    <div id="pages" aria-label="Music stand openings"></div>
+    <div class="turn-header"><h3>Performed turns</h3><label><input id="only-short" type="checkbox"> Show turn time shortfalls</label></div>
+    <div id="turns"></div>
+    <footer class="actions">
+      <button id="export" class="primary">Export layout MusicXML</button><button id="note">Save rehearsal note</button>
+    </footer>
+  </section>
+</div>
+<p id="notice" role="status"></p>
+</main>
+<script>const TurnRest=(()=>{
+const EPS = 1e-8;
+const TOTAL_BARS = 1600;
+const MAX_PLAYED_BARS = 16000;
+
+function repeatProgram(bars) {
+  const repeats=[], openings=[], endings=[];
+  let ending=null, seenRepeat=false;
+  for (const [index,bar] of bars.entries()) {
+    if(bar.openRepeat) openings.push(index);
+    if(bar.openEnding) {
+      if(ending) throw new Error("Overlapping volta brackets need a written-order review.");
+      ending={start:index,passes:bar.openEnding};
+    }
+    if(bar.closeEnding) {
+      if(!ending) throw new Error("A volta bracket has no start.");
+      endings.push({...ending,end:index+1,assigned:false});
+      ending=null;
+    }
+    if(bar.closeRepeat) {
+      const open=openings.pop();
+      if(open===undefined && seenRepeat) throw new Error("A later backward repeat has no opening sign.");
+      const start=open ?? 0;
+      repeats.push({start,end:index+1,last:index+1,times:bar.closeRepeat,voltas:[],children:[]});
+      seenRepeat=true;
+    }
+  }
+  if(openings.length || ending) throw new Error("An open repeat or volta bracket is unfinished.");
+  for(const repeat of repeats) {
+    const before=endings.find(mark=>!mark.assigned && mark.end===repeat.end && mark.start>=repeat.start);
+    if(!before)continue;
+    before.assigned=true;repeat.voltas.push(before);
+    while(true) {
+      const after=endings.find(mark=>!mark.assigned && mark.start===repeat.last);
+      if(!after)break;
+      repeat.last=after.end;after.assigned=true;repeat.voltas.push(after);
+    }
+    const all=repeat.voltas.flatMap(mark=>mark.passes);
+    if(all.length!==repeat.times || new Set(all).size!==repeat.times || all.some(p=>p<1 || p>repeat.times)) {
+      throw new Error("The numbered volta brackets do not cover the repeat passes exactly once.");
+    }
+  }
+  if(endings.some(mark=>!mark.assigned)) throw new Error("A volta bracket does not line up with its repeat sign.");
+  const root={start:0,last:bars.length,times:1,children:[],voltas:[]};
+  const nesting=[root];
+  repeats.sort((a,b)=>a.start-b.start||b.last-a.last);
+  for(const repeat of repeats) {
+    while(nesting.length>1 && repeat.start>=nesting.at(-1).last) nesting.pop();
+    const parent=nesting.at(-1);
+    if(repeat.last>parent.last || (parent!==root && repeat.start===parent.start && repeat.last===parent.last)) {
+      throw new Error("Repeat ranges cross each other.");
+    }
+    if(parent.voltas.some(volta=>repeat.start<volta.end && volta.start<repeat.last && !(repeat.start>=volta.start && repeat.last<=volta.end))) {
+      throw new Error("A nested repeat crosses a volta boundary.");
+    }
+    parent.children.push(repeat);nesting.push(repeat);
+  }
+  const sequence=[];
+  function play(section) {
+    const children=new Map(section.children.map(child=>[child.start,child]));
+    const branches=new Map(section.voltas.map(mark=>[mark.start,mark]));
+    for(let pass=1;pass<=section.times;pass++) {
+      let i=section.start;
+      while(i<section.last) {
+        const branch=branches.get(i);
+        if(branch && !branch.passes.includes(pass)) {i=branch.end;continue;}
+        const child=children.get(i);
+        if(child) {play(child);i=child.last;continue;}
+        sequence.push(i++);
+        if(sequence.length>MAX_PLAYED_BARS)throw new Error("The repeats expand beyond "+MAX_PLAYED_BARS+" performed measures.");
+      }
+    }
+  }
+  play(root);
+  return sequence;
+}
+
+function clocks(bars,initialBpm,pace) {
+  let bpm=initialBpm;
+  return bars.map(bar=>{
+    let beat=0, seconds=0;
+    const timeline=[{beat,seconds,bpm}];
+    for(const event of bar.tempos) {
+      if(event.at<0 || event.at>bar.length+EPS)continue;
+      seconds+=(event.at-beat)*60/bpm/pace;
+      beat=event.at;bpm=event.bpm;
+      timeline.push({beat,seconds,bpm});
+    }
+    const at=position=>{
+      let i=timeline.length-1;
+      while(i>0 && timeline[i].beat>position)i--;
+      const segment=timeline[i];
+      return segment.seconds+(position-segment.beat)*60/segment.bpm/pace;
+    };
+    const total=at(bar.length);
+    const first=bar.first===null ? total/2 : at(bar.first);
+    const last=bar.last===null ? total/2 : total-at(bar.last);
+    return {total,leading:Math.max(0,first),trailing:Math.max(0,last),flag:bar.flag};
+  });
+}
+
+function performance(score,settings) {
+  if (!score.bars.length || score.bars.length>TOTAL_BARS) throw new Error("Use a part with 1 to "+TOTAL_BARS+" measures.");
+  const bars=score.bars;
+  const sources=clocks(bars,settings.bpm,settings.pace/100);
+  const issues=[...score.issues];
+  if(!bars.some(bar=>bar.tempos.length))issues.push("No playback tempo was found. The estimate uses your default tempo.");
+  if(bars.some(bar=>bar.flag))issues.push("Grace notes, fermatas or pedals need a rehearsal check.");
+  let sequence;
+  if(settings.form==="written") {
+    sequence=bars.map((_,i)=>i);
+    issues.push("Written-order estimate. Repeat and jump turns are excluded.");
+  } else if(score.jumpNotice) {
+    return {issues,error:score.jumpNotice,sequence:[],events:[]};
+  } else {
+    try {sequence=repeatProgram(bars);}
+    catch(err) {return {issues,error:err.message,sequence:[],events:[]};}
+  }
+  const events=[], visits=new Map();
+  let time=0;
+  for (let i=0;i<sequence.length;i++) {
+    const from=sequence[i],to=sequence[i+1];
+    time+=sources[from].total;
+    if(to===undefined)break;
+    const a=sources[from],b=sources[to];
+    const available=a.trailing+b.leading;
+    const key=from+"."+to,visit=(visits.get(key)??0)+1;
+    visits.set(key,visit);
+    events.push({from,to,at:time,tail:a.trailing,head:b.leading,available,
+      deficit:Math.max(0,settings.minimum-available),jump:to!==from+1,flag:a.flag||b.flag,visit});
+  }
+  return {issues,sequence,events};
+}
+
+function systems(bars,every) {
+  const output=[];
+  let start=0;
+  for(let i=1;i<=bars.length;i++){
+    if(i!==bars.length && !(every ? i-start>=every : bars[i].newSystem || bars[i].newPage))continue;
+    output.push({start,end:i});start=i;
+  }
+  return output;
+}
+
+const zero=()=>[0,0,0,0,0];
+function addCost(a,b){return a.map((x,i)=>x+b[i]);}
+function compareCost(a,b){
+  for(let i=0;i<a.length;i++)if(Math.abs(a[i]-b[i])>EPS)return a[i]-b[i];
+  return 0;
+}
+function eventCost(event){return [event.deficit>EPS?1:0,event.deficit,1,0,0];}
+
+function getOpenings(pages,settings) {
+  if(settings.mode==="single") return pages.map(page=>[page]);
+  const openings=[];
+  let i=0;
+  if(settings.first==="right" && pages.length) {openings.push([pages[0]]);i++;}
+  for(;i<pages.length;i+=2)openings.push(pages.slice(i,i+2));
+  return openings;
+}
+
+function audit(bars,pages,settings,events) {
+  const pageByBar=[], openingByBar=[];
+  const openings=getOpenings(pages,settings);
+  for(const [index,page] of pages.entries())for(let k=page.start;k<page.end;k++)pageByBar[k]=index+1;
+  for(const [index,opening] of openings.entries()) {
+    for(let k=opening[0].start;k<opening.at(-1).end;k++)openingByBar[k]=index;
+  }
+  const turns=events.filter(event=>openingByBar[event.from]!==openingByBar[event.to]).map(event=>({
+    ...event,fromPage:pageByBar[event.from],toPage:pageByBar[event.to],fromLabel:bars[event.from].label,toLabel:bars[event.to].label
+  }));
+  return {pages,openings,turns,unsafe:turns.filter(turn=>turn.deficit>EPS).length,
+    risk:turns.reduce((sum,turn)=>sum+turn.deficit,0)};
+}
+
+function chooseLayout(bars,grouping,settings,events){
+  const n=grouping.length,max= settings.capacity;
+  const boundaries=Array.from({length:bars.length},zero);
+  const departures=Array.from({length:bars.length},()=>[]);
+  for(const event of events){
+    if(event.jump)departures[event.from].push({...event,cost:eventCost(event)});
+    else boundaries[event.to]=addCost(boundaries[event.to],eventCost(event));
+  }
+  const splitCost=(i,end)=>{
+    const first=grouping[i].start,last=grouping[end-1].end;
+    let cost=boundaries[first];
+    for(let b=first;b<last;b++){
+      for(const event of departures[b])if(event.to<first || event.to>=last)cost=addCost(cost,event.cost);
+    }
+    return cost;
+  };
+  const systemPage=(i,end)=>({start:grouping[i].start,end:grouping[end-1].end,systems:grouping.slice(i,end)});
+  const cache=Array(n+1);
+  cache[n]={cost:zero(),end:n};
+  function best(i,size) {
+    let picked=null;
+    const evaluated=new Map();
+    const test=(middle,end,second)=>{
+      const firstLeft=max-(middle-i), secondLeft=second?max-(end-middle):0;
+      if(!evaluated.has(end))evaluated.set(end,addCost(splitCost(i,end),cache[end].cost));
+      const cost=addCost(evaluated.get(end),[0,0,0,second?2:1,firstLeft*firstLeft+secondLeft*secondLeft]);
+      if(!picked || compareCost(cost,picked.cost)<0)picked={cost,middle,end,second};
+    };
+    for(let mid=Math.min(n,i+max);mid>i;mid--){
+      if(size===1 || mid===n)test(mid,mid,false);
+      else for(let end=Math.min(n,mid+max);end>mid;end--)test(mid,end,true);
+    }
+    return picked;
+  }
+  const spread=settings.mode==="spread";
+  for(let i=n-1;i>=0;i--)cache[i]=best(i,spread?2:1);
+  const pages=[];
+  let i=0,next=spread && settings.first==="right"?best(0,1):cache[0];
+  while(i<n){
+    pages.push(systemPage(i,next.middle));
+    if(next.second)pages.push(systemPage(next.middle,next.end));
+    i=next.end;next=cache[i];
+  }
+  return pages;
+}
+
+function layout(score,settings) {
+  const played=performance(score,settings);
+  if(played.error)return {played};
+  const bars=score.bars;
+  const grouping=systems(bars,settings.every);
+  const proposed=audit(bars,chooseLayout(bars,grouping,settings,played.events),settings,played.events);
+  const sourceStarts=bars.flatMap((bar,i)=>i===0 || bar.newPage?[i]:[]);
+  let existing=null;
+  if(sourceStarts.length>1){
+    const sourceSystems=systems(bars,0);
+    const pages=sourceStarts.map((start,i)=>{
+      const end=sourceStarts[i+1]??bars.length;
+      return {start,end,systems:sourceSystems.filter(system=>system.start>=start && system.start<end)};
+    });
+    existing=audit(bars,pages,settings,played.events);
+  }
+  return {played,grouping,proposed,existing};
+}
+
+function rehearsalNote(score,reading,settings) {
+  const {proposed}=reading;
+  const sec=n=>n.toFixed(2)+" s";
+  const count=(n,unit)=>n+" "+unit+(n===1?"":"s");
+  return [
+    "Turn Rest rehearsal note",score.title+" / "+score.name,
+    count(proposed.pages.length,"proposed page")+" · "+count(proposed.turns.length,"physical turn")+" · "+proposed.unsafe+" below "+sec(settings.minimum),
+    ...(reading.existing?["Written pages: "+reading.existing.unsafe+" below target."]:[]),
+    "",...proposed.pages.map((page,i)=>"Page "+(i+1)+": measures "+score.bars[page.start].label+"–"+score.bars[page.end-1].label),
+    "",...proposed.turns.map(turn=>"At "+sec(turn.at)+", measure "+turn.fromLabel+" to "+turn.toLabel+" (pass "+turn.visit+
+      "), pages "+turn.fromPage+" to "+turn.toPage+": "+sec(turn.available)+" free ("+sec(turn.tail)+" before, "+sec(turn.head)+
+      " after)"+(turn.deficit>EPS?" — short "+sec(turn.deficit):"")+(turn.jump?" — jump":"")+(turn.flag?" — check expression marks":"")+"."),
+    "",...reading.played.issues,"Check the printed layout in rehearsal. Timing is based on the notation and selected pace.",""
+  ].join("\n");
+}
+
+const TurnRest={repeatProgram,clocks,performance,systems,audit,layout,rehearsalNote};
+return TurnRest;
+
+})();
+const TURN_EXAMPLE="<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<score-partwise version=\"4.0\"><movement-title>Late train study</movement-title>\n<part-list><score-part id=\"P1\"><part-name>Keyboard</part-name></score-part></part-list><part id=\"P1\">\n<measure number=\"1\">\n<attributes><divisions>4</divisions><time><beats>4</beats><beat-type>4</beat-type></time><staves>2</staves><clef number=\"1\"><sign>G</sign><line>2</line></clef><clef number=\"2\"><sign>F</sign><line>4</line></clef></attributes><direction><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>84</per-minute></metronome></direction-type><sound tempo=\"84\"/></direction>\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><rest/><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"2\">\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"3\">\n<print new-page=\"yes\"/>\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><rest/><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"4\">\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration></note><note><rest/><duration>12</duration></note><backup><duration>16</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>2</voice><staff>2</staff></note><note><rest/><duration>12</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"5\">\n<print new-system=\"yes\"/>\n<barline location=\"left\"><repeat direction=\"forward\"/></barline>\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><rest/><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"6\">\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"7\">\n<print new-system=\"yes\"/>\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><rest/><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"8\">\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration></note><note><rest/><duration>12</duration></note><backup><duration>16</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>2</voice><staff>2</staff></note><note><rest/><duration>12</duration><voice>2</voice><staff>2</staff></note>\n<barline location=\"right\"><repeat direction=\"backward\" times=\"2\"/></barline>\n</measure>\n<measure number=\"9\">\n<print new-page=\"yes\"/>\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><rest/><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"10\">\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"11\">\n<print new-system=\"yes\"/>\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><rest/><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"12\">\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration></note><note><rest/><duration>12</duration></note><backup><duration>16</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>2</voice><staff>2</staff></note><note><rest/><duration>12</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"13\">\n<print new-system=\"yes\"/>\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><rest/><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"14\">\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"15\">\n<print new-page=\"yes\"/>\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><rest/><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"16\">\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration></note><note><rest/><duration>12</duration></note><backup><duration>16</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><voice>2</voice><staff>2</staff></note><note><rest/><duration>12</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"17\">\n<print new-system=\"yes\"/>\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><rest/><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n<measure number=\"18\">\n<note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration></note><backup><duration>16</duration></backup><note><pitch><step>C</step><octave>4</octave></pitch><duration>16</duration><voice>2</voice><staff>2</staff></note>\n</measure>\n</part></score-partwise>\n";
+const TurnScore=(()=>{
+  const children=(element,tag)=>[...element.children].filter(child=>child.localName===tag);
+  const item=(element,tag)=>[...element.children].find(child=>child.localName===tag);
+  const text=(element,tag)=>item(element,tag)?.textContent?.trim() ?? "";
+  const number=(value,fallback=0)=>value!=="" && Number.isFinite(Number(value))?Number(value):fallback;
+  const positive=(value,fallback)=>number(value)>0?Number(value):fallback;
+  const beatLengths={"maxima":32,"long":16,breve:8,whole:4,half:2,quarter:1,eighth:.5,
+    "16th":.25,"32nd":.125,"64th":.0625,"128th":.03125};
+  const hasJump=element=>["dacapo","dalsegno","tocoda","fine","segno","coda","forward-repeat"].some(name=>element.hasAttribute(name));
+  const jumpWords=/^(?:D\.?\s*[CS]\.?\b|da capo\b|dal segno\b|al fine\b|to coda\b|fine\s*$)/i;
+
+  function getMeter(time,meter){
+    const counts=children(time,"beats"), units=children(time,"beat-type");
+    if(!counts.length || counts.length!==units.length)return meter;
+    const sum=counts.reduce((total,entry,i)=>{
+      const beats=entry.textContent.trim().split("+").reduce((acc,x)=>acc+positive(x,0),0);
+      return total+beats*4/positive(units[i].textContent,4);
+    },0);
+    return sum>0?sum:meter;
+  }
+
+  function soundTempo(node,location,divisions,bar){
+    if(hasJump(node))bar.jump=true;
+    if(node.hasAttribute("time-only"))bar.variantTempo=true;
+    const value=number(node.getAttribute("tempo"));
+    if(value>=10 && value<=800)bar.tempos.push({at:location+number(text(node,"offset"))/divisions,bpm:value});
+    return value>=10 && value<=800;
+  }
+
+  function directions(node,location,divisions,bar){
+    const offsetNode=item(node,"offset");
+    const delta=offsetNode?.getAttribute("sound")==="yes"?number(offsetNode.textContent)/divisions:0;
+    let mentioned=false;
+    for(const sound of children(node,"sound"))mentioned=soundTempo(sound,location+delta,divisions,bar)||mentioned;
+    for(const direction of children(node,"direction-type")){
+      if(item(direction,"segno") || item(direction,"coda") || jumpWords.test(text(direction,"words")))bar.jump=true;
+      if(item(direction,"pedal"))bar.flag=true;
+      const metro=item(direction,"metronome");
+      if(!mentioned && metro) {
+        const beat=beatLengths[text(metro,"beat-unit")], dots=children(metro,"beat-unit-dot").length;
+        const value=number(text(metro,"per-minute"))*beat*(2-0.5**dots);
+        if(value>=10 && value<=800)bar.tempos.push({at:location+delta,bpm:value});
+      }
+    }
+  }
+
+  function readPart(node,metadata,index){
+    const measures=children(node,"measure");
+    if(!measures.length || measures.length>1600)throw new Error("A part must contain 1 to 1,600 measures.");
+    const notesSeen={timed:0};
+    let divisions=1,meter=4;
+    const bars=measures.map((measure,i)=>{
+      const bar={label:(measure.getAttribute("number") || String(i+1)).slice(0,30),
+        first:null,last:null,length:0,tempos:[],flag:false,newPage:false,newSystem:false,
+        openRepeat:false,closeRepeat:0,openEnding:null,closeEnding:false,jump:false,variantTempo:false,inferred:false};
+      let cursor=0,lastOnset=0,maxCursor=0,hadMinutes=false;
+      for(const entry of measure.children) {
+        switch(entry.localName) {
+          case "attributes":{
+            divisions=positive(text(entry,"divisions"),divisions);
+            const time=item(entry,"time");
+            if(time)meter=getMeter(time,meter);
+            break;
+          }
+          case "print":
+            bar.newSystem ||= entry.getAttribute("new-system")==="yes";
+            bar.newPage ||= entry.getAttribute("new-page")==="yes";
+            break;
+          case "sound": soundTempo(entry,cursor,divisions,bar);break;
+          case "direction": directions(entry,cursor,divisions,bar);break;
+          case "backup":
+            cursor-=number(text(entry,"duration"))/divisions;
+            if(cursor<-.00001)throw new Error("A voice backup goes before measure "+bar.label+".");
+            cursor=Math.max(0,cursor);
+            break;
+          case "forward":
+            cursor+=number(text(entry,"duration"))/divisions;
+            maxCursor=Math.max(maxCursor,cursor);
+            break;
+          case "note":{
+            const grace=!!item(entry,"grace"),cue=!!item(entry,"cue"),rest=!!item(entry,"rest"),chord=!!item(entry,"chord");
+            const span=number(text(entry,"duration"))/divisions;
+            if(grace || [...entry.getElementsByTagNameNS("*","fermata")].length)bar.flag=true;
+            if(!grace && span<=0)throw new Error("A timed note has no valid duration in measure "+bar.label+".");
+            const from=chord?lastOnset:cursor;
+            if(!chord && !grace) {cursor+=span;lastOnset=from;}
+            maxCursor=Math.max(maxCursor,cursor,from+span);
+            if(!grace && !cue && !rest && span>0){
+              bar.first=bar.first===null?from:Math.min(bar.first,from);
+              bar.last=bar.last===null?from+span:Math.max(bar.last,from+span);
+              notesSeen.timed++;
+            }
+            hadMinutes ||= span>0;
+            break;
+          }
+          case "barline":{
+            const repeat=item(entry,"repeat"), ending=item(entry,"ending"), side=entry.getAttribute("location")||"right";
+            if(repeat) {
+              const dir=repeat.getAttribute("direction");
+              if(dir==="forward" && side==="left")bar.openRepeat=true;
+              else if(dir==="backward" && side==="right"){
+                const times=number(repeat.getAttribute("times")??"2");
+                if(!Number.isInteger(times)||times<1||times>16)bar.jump=true;
+                else bar.closeRepeat=times;
+              } else bar.jump=true;
+            }
+            if(ending){
+              const type=ending.getAttribute("type");
+              if(type==="start" && side==="left"){
+                const raw=ending.getAttribute("number")??"";
+                if(!/^\d+(?:\s*,\s*\d+)*$/.test(raw) || bar.openEnding)bar.jump=true;
+                else bar.openEnding=raw.split(",").map(Number);
+              } else if(["stop","discontinue"].includes(type) && side==="right")bar.closeEnding=true;
+              else bar.jump=true;
+            }
+            if(item(entry,"fermata"))bar.flag=true;
+            if(item(entry,"segno")||item(entry,"coda"))bar.jump=true;
+            break;
+          }
+        }
+      }
+      bar.length=maxCursor>0?maxCursor:meter;
+      bar.inferred=!hadMinutes && maxCursor===0;
+      if(bar.length>128)throw new Error("Measure "+bar.label+" is longer than 128 quarter notes.");
+      bar.tempos=bar.tempos.filter(value=>value.at>=0 && value.at<=bar.length+.000001).sort((a,b)=>a.at-b.at);
+      return bar;
+    });
+    const warnings=[];
+    if(bars.some(bar=>bar.inferred))warnings.push("An empty measure uses the current time signature as its duration.");
+    if(bars.some(bar=>bar.variantTempo))warnings.push("Pass-specific playback directions use the same written tempo on each pass.");
+    if(notesSeen.timed===0)warnings.push("This part contains no sounded notes.");
+    const id=node.getAttribute("id"),name=metadata.get(id)||"Part "+(index+1);
+    return {id,name,bars,warnings};
+  }
+
+  function read(raw) {
+    if(raw.length>7_000_000)throw new Error("Use an uncompressed MusicXML file under 7 MB.");
+    if(/<!ENTITY\b|<!DOCTYPE[^>]*\[/i.test(raw))throw new Error("MusicXML with internal entity definitions is unsupported.");
+    const safe=raw.replace(/<!DOCTYPE\s+score-partwise(?:\s+(?:PUBLIC\s+(?:"[^"]*"|'[^']*')\s+|SYSTEM\s+)(?:"[^"]*"|'[^']*'))?\s*>/gi,"");
+    if(/<!DOCTYPE/i.test(safe))throw new Error("Open a partwise MusicXML score.");
+    const doc=new DOMParser().parseFromString(safe,"application/xml");
+    if(doc.querySelector("parsererror") || doc.documentElement.localName!=="score-partwise")throw new Error("Open a well-formed partwise .musicxml or .xml score.");
+    const root=doc.documentElement, partList=item(root,"part-list");
+    const metadata=new Map(partList?children(partList,"score-part").map(p=>[p.getAttribute("id"),text(p,"part-name").slice(0,90)]):[]);
+    const elements=children(root,"part");
+    if(!elements.length || elements.length>65)throw new Error("Use a score with 1 to 65 parts.");
+    const parts=elements.map((part,index)=>readPart(part,metadata,index));
+    const work=item(root,"work");
+    const title=(text(root,"movement-title") || (work?text(work,"work-title"):"") || "Untitled score").slice(0,100);
+    return {doc,parts,title};
+  }
+
+  function select(source,index) {
+    const part=source.parts[index];
+    if(!part)throw new Error("Choose a part from this score.");
+    const aligned=source.parts.filter(other=>other.bars.length===part.bars.length &&
+      other.bars.every((bar,i)=>bar.label===part.bars[i].label));
+    const carrier=aligned.find(other=>other!==part && other.bars.some(bar=>bar.tempos.length));
+    const useAuxiliary=carrier && !part.bars.some(bar=>bar.tempos.length);
+    const bars=part.bars.map((bar,i)=>useAuxiliary ?
+      {...bar,tempos:carrier.bars[i].tempos.filter(event=>event.at<=bar.length+.000001)}:bar);
+    const issues=[...part.warnings];
+    if(useAuxiliary)issues.push("Playback tempo borrowed from "+carrier.name+".");
+    if(aligned.length!==source.parts.length)issues.push("Part measure labels differ. Export the selected part separately from your editor to write layout changes.");
+    const globalNavigation=aligned.some(candidate=>candidate.bars.some(bar=>bar.jump));
+    const journal=(candidate)=>candidate.bars.map(bar=>[bar.openRepeat,bar.closeRepeat,bar.openEnding,bar.closeEnding]);
+    const hasRepeat=(candidate)=>candidate.bars.some(bar=>bar.openRepeat || bar.closeRepeat || bar.openEnding || bar.closeEnding);
+    const marked=aligned.filter(hasRepeat);
+    let jumpNotice=globalNavigation?"This score contains a coda, D.C., D.S., or unsupported repeat marker. Choose Written order for a provisional comparison.":"";
+    if(marked.length && marked.some(candidate=>JSON.stringify(journal(candidate))!==JSON.stringify(journal(marked[0])))) {
+      jumpNotice="Repeat markings disagree across parts. Choose Written order or export an individual part.";
+    }
+    const withRepeats=marked.length && !hasRepeat(part)?bars.map((bar,i)=>{
+      const {openRepeat,closeRepeat,openEnding,closeEnding}=marked[0].bars[i];
+      return {...bar,openRepeat,closeRepeat,openEnding,closeEnding};
+    }):bars;
+    return {title:source.title,name:part.name,bars:withRepeats,issues,jumpNotice,canExport:aligned.length===source.parts.length};
+  }
+
+  function write(source,grouping,pages) {
+    const documentCopy=source.doc.cloneNode(true);
+    const systems=new Set(grouping.map(system=>system.start));
+    const breaks=new Set(pages.slice(1).map(page=>page.start));
+    for(const part of children(documentCopy.documentElement,"part")){
+      children(part,"measure").forEach((measure,i)=>{
+        const original=children(measure,"print");
+        for(const previous of original){
+          previous.removeAttribute("new-page");previous.removeAttribute("new-system");
+          if(previous.hasAttribute("page-number"))previous.removeAttribute("page-number");
+        }
+        if(i===0 || !systems.has(i))return;
+        const marker=original[0]||documentCopy.createElementNS(measure.namespaceURI,"print");
+        if(!marker.parentNode)measure.prepend(marker);
+        marker.setAttribute(breaks.has(i)?"new-page":"new-system","yes");
+      });
+    }
+    return new XMLSerializer().serializeToString(documentCopy);
+  }
+
+  return {read,select,write};
+})();
+
+const $=id=>document.getElementById(id);
+const create=(tag,text,cls)=>{const element=document.createElement(tag);if(text!==undefined)element.textContent=text;if(cls)element.className=cls;return element;};
+const secs=n=>n.toFixed(2)+" s";
+const count=(n,unit)=>n+" "+unit+(n===1?"":"s");
+const defaults={mode:"single",first:"right",systemMode:"written",every:4,capacity:3,minimum:1.25,bpm:84,pace:100,form:"play"};
+const preference="turn-rest-stand-v1";
+const ranges={every:[1,32,true],capacity:[1,12,true],minimum:[0.25,15,false],bpm:[20,350,true],pace:[25,200,true]};
+const configIds={mode:"mode",first:"first",systemMode:"system-mode",form:"form"};
+function numberOK(key,n){
+  const [lo,hi,integer]=ranges[key];
+  return typeof n==="number" && Number.isFinite(n) && n>=lo && n<=hi && (!integer||Number.isInteger(n));
+}
+const selects={mode:["single","spread"],first:["right","left"],systemMode:["written","even"],form:["play","written"]};
+function restore(){
+  const current={...defaults};
+  try {
+    const prior=JSON.parse(localStorage.getItem(preference));
+    for(const key of Object.keys(ranges)) if(numberOK(key,prior?.[key]))current[key]=prior[key];
+    for(const [key,list] of Object.entries(selects)) if(list.includes(prior?.[key]))current[key]=prior[key];
+  } catch {}
+  return current;
+}
+const config=restore();
+let source=null,score=null,reading=null,settings=null,panel="proposed",selection=null,readGeneration=0;
+function advise(message){$("notice").textContent=message;}
+function writeSettings(){
+  try {localStorage.setItem(preference,JSON.stringify(config));} catch {}
+}
+for(const [key,id] of Object.entries(configIds)){
+  const input=$(id);input.value=config[key];
+  input.addEventListener("change",()=>{
+    config[key]=input.value;writeSettings();advise("");rerun();
+  });
+}
+for(const key of Object.keys(ranges)){
+  const input=$(key);input.value=config[key];
+  input.addEventListener("change",()=>{
+    const n=input.valueAsNumber;
+    if(!numberOK(key,n)){
+      const [lo,hi]=ranges[key];input.value=config[key];advise("Enter a value between "+lo+" and "+hi+".");return;
+    }
+    config[key]=n;writeSettings();advise("");rerun();
+  });
+}
+function load(raw,name){
+  const loaded=TurnScore.read(raw);
+  source=loaded;
+  $("source-name").textContent=name;
+  $("score-title").textContent=source.title;
+  $("part").replaceChildren(...source.parts.map((part,i)=>{
+    const option=create("option",part.name);option.value=i;return option;
+  }));
+  $("part").value="0";
+  panel="proposed";selection=null;
+  rerun();
+}
+function rerun(){
+  $("side").hidden=config.mode!=="spread";
+  $("group").hidden=config.systemMode!=="even";
+  if(!source)return;
+  score=TurnScore.select(source,Number($("part").value));
+  settings={...config,every:config.systemMode==="even"?config.every:0};
+  reading=TurnRest.layout(score,settings);
+  selection=null;
+  if(!reading.existing)panel="proposed";
+  render();
+}
+function displayRange(start,end){
+  const first=score.bars[start].label,last=score.bars[end-1].label;
+  return start===end-1?"m. "+first:"mm. "+first+"–"+last;
+}
+function renderPages(visible){
+  const wrap=document.createDocumentFragment();
+  let number=0;
+  function placeholder(message){return create("div",message,"paper placeholder");}
+  for(const [i,opening] of visible.openings.entries()){
+    const spread=create("article",undefined,"opening");
+    spread.setAttribute("aria-label","Stand opening "+(i+1));
+    if(settings.mode==="spread" && i===0 && settings.first==="right")spread.append(placeholder("Facing page"));
+    for(const page of opening){
+      const n=++number;
+      const paper=create("section",undefined,"paper");
+      paper.dataset.page=n;
+      paper.setAttribute("aria-label","Page "+n+" "+displayRange(page.start,page.end));
+      const head=create("header");head.append(create("strong","Page "+n),create("span",displayRange(page.start,page.end)));paper.append(head);
+      for(const system of page.systems)paper.append(create("div",displayRange(system.start,system.end),"score-system"));
+      if(selection && [selection.fromPage,selection.toPage].includes(n))paper.classList.add("selected");
+      spread.append(paper);
+    }
+    if(settings.mode==="spread" && spread.children.length===1)spread.append(placeholder("Facing page"));
+    wrap.append(spread);
+  }
+  $("pages").replaceChildren(wrap);
+}
+function renderTurns(visible){
+  const table=create("table"),head=table.createTHead().insertRow();
+  for(const label of ["Time","Measures","Pages","Before turn","After turn","Free time"]){
+    const th=create("th",label);th.scope="col";head.append(th);
+  }
+  const tbody=table.createTBody();
+  let count=0;
+  visible.turns.forEach((item,index)=>{
+    if($("only-short").checked && item.deficit<=1e-8)return;
+    const row=tbody.insertRow();row.dataset.short=item.deficit>1e-8;row.dataset.mark=item===selection;
+    const activate=create("button",secs(item.at),"turn-button");
+    activate.setAttribute("aria-label","Show turn "+(index+1)+" at "+secs(item.at));
+    activate.setAttribute("aria-pressed",item===selection);
+    activate.addEventListener("click",()=>{
+      selection=item;
+      renderPages(visible);
+      for(const line of tbody.rows){
+        line.dataset.mark=line===row;
+        line.cells[0].firstElementChild.setAttribute("aria-pressed",line===row);
+      }
+      const page=$("pages").querySelector('[data-page="'+item.toPage+'"]');
+      if(page){
+        const area=$("pages"),pageBox=page.getBoundingClientRect(),areaBox=area.getBoundingClientRect();
+        if(pageBox.top<areaBox.top || pageBox.bottom>areaBox.bottom)area.scrollTop+=pageBox.top-areaBox.top;
+      }
+    });
+    row.insertCell().append(activate);
+    const measures=row.insertCell();measures.textContent=item.fromLabel+" → "+item.toLabel+(item.visit>1?" · pass "+item.visit:"");
+    if(item.jump)measures.append(create("span","jump","jump"));
+    if(item.flag)measures.append(create("span","check marks","jump"));
+    row.insertCell().textContent=item.fromPage+" → "+item.toPage;
+    row.insertCell().textContent=secs(item.tail);
+    row.insertCell().textContent=secs(item.head);
+    const free=row.insertCell();
+    free.append(create("span",secs(item.available)+(item.deficit>1e-8?" · short "+secs(item.deficit):"")));
+    const bar=create("span",undefined,"rest-bar");bar.setAttribute("aria-hidden","true");
+    const extent=Math.max(settings.minimum,item.available);
+    for(const [n,side] of [[item.tail,"before"],[item.head,"after"]]){
+      const mark=create("i",undefined,side);mark.style.width=n/extent*100+"%";if(n>0)bar.append(mark);
+    }
+    if(bar.children.length)free.append(bar);
+    count++;
+  });
+  $("turns").replaceChildren(count?table:create("p",visible.turns.length?"No turns below the time target.":"This plan requires no physical turns."));
+}
+function render(){
+  const {played,grouping,proposed,existing}=reading;
+  $("proposed").setAttribute("aria-pressed",panel==="proposed");
+  $("existing").setAttribute("aria-pressed",panel==="existing");
+  $("existing").disabled=!existing;
+  $("export").disabled=!proposed || !score.canExport;
+  $("note").disabled=!proposed;
+  const notices=[...played.issues];
+  if(!existing && proposed)notices.push("The import contains no explicit page breaks to compare.");
+  if(grouping?.length===1 && score.bars.length>config.every && settings.every===0)notices.push("Only one system was marked. Group by measure count to try additional layout options.");
+  if(played.error)notices.unshift(played.error);
+  $("signals").replaceChildren(...notices.map(message=>create("p",message)));
+  if(!proposed){
+    $("summary").textContent="Choose a supported playback order to estimate page turns.";
+    $("pages").replaceChildren();$("turns").replaceChildren();return;
+  }
+  const shown=panel==="existing"?existing:proposed;
+  const comparison=existing && panel==="proposed"?" Written layout: "+existing.unsafe+" short.":"";
+  $("summary").textContent=count(shown.pages.length,"page")+" · "+count(shown.turns.length,"physical turn")+" · "+shown.unsafe+
+    " below "+secs(settings.minimum)+"."+comparison;
+  renderPages(shown);renderTurns(shown);
+}
+function download(body,mime,name) {
+  const url=URL.createObjectURL(new Blob([body],{type:mime}));
+  const anchor=create("a");anchor.download=name;anchor.href=url;anchor.click();
+  setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+$("part").addEventListener("change",()=>{advise("");rerun();});
+$("proposed").addEventListener("click",()=>{panel="proposed";selection=null;render();});
+$("existing").addEventListener("click",()=>{panel="existing";selection=null;render();});
+$("only-short").addEventListener("change",()=>render());
+$("open").addEventListener("click",()=>$("source-file").click());
+$("source-file").addEventListener("change",async()=>{
+  const file=$("source-file").files[0];$("source-file").value="";
+  if(!file)return;
+  const generation=++readGeneration;
+  try {
+    if(file.name.toLowerCase().endsWith(".mxl"))throw new Error("Export an uncompressed MusicXML (.musicxml or .xml) file from your notation editor.");
+    if(file.size>7_000_000)throw new Error("Use a MusicXML file under 7 MB.");
+    const raw=await file.text();
+    if(generation!==readGeneration)return;
+    load(raw,file.name);advise("");
+  } catch(error) {if(generation===readGeneration)advise(error.message);}
+});
+$("example").addEventListener("click",()=>{readGeneration++;load(TURN_EXAMPLE,"Example score");advise("");});
+$("export").addEventListener("click",()=>{
+  const xml=TurnScore.write(source,reading.grouping,reading.proposed.pages);
+  download(xml,"application/vnd.recordare.musicxml+xml","turn-rest-layout.musicxml");
+});
+$("note").addEventListener("click",()=>download(TurnRest.rehearsalNote(score,reading,settings),
+  "text/plain;charset=utf-8","turn-rest-rehearsal.txt"));
+load(TURN_EXAMPLE,"Example score");
+</script>
+</body>
+</html>
